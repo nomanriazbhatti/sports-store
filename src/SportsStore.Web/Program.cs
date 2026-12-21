@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using SportsStore.Web.Data;
 using SportsStore.Web.Data.Seed;
 using SportsStore.Web.Infrastructure;
@@ -36,6 +37,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Serve uploaded product images from configured UploadPath at /uploads
+var configuredUploadPath = app.Configuration["UPLOAD_PATH"]
+    ?? app.Configuration["UploadPath"]
+    ?? Path.Combine("wwwroot", "uploads");
+var resolvedUploadPath = Path.IsPathRooted(configuredUploadPath)
+    ? configuredUploadPath
+    : Path.Combine(app.Environment.ContentRootPath, configuredUploadPath);
+Directory.CreateDirectory(resolvedUploadPath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(resolvedUploadPath),
+    RequestPath = "/uploads"
+});
 
 app.MapHealthChecks("/health");
 
