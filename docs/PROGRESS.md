@@ -12,4 +12,4 @@
 - [x] **Phase 7:** Complete all automated tests (Section 10), validation review, security review (`docs/SECURITY_REVIEW.md`), error pages, logging, responsive polish
 - [x] **Phase 8:** Docker and Docker Compose, verified by building and running containers
 - [x] **Phase 9:** GitHub Actions workflow and `docs/DEPLOYMENT.md`
-- [ ] **Phase 10:** Final polish: `README.md`, ER diagram, testing report template, full regression pass, cleanup, secret scan
+- [x] **Phase 10:** Final polish: `README.md`, ER diagram, testing report template, full regression pass, cleanup, secret scan
