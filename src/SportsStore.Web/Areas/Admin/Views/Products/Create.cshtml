@@ -1,0 +1,94 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = "Add New Product";
+}
+
+<div class="af-card p-4">
+    <h3 class="fw-bold mb-3">Add New Product</h3>
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label fw-semibold"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Slug" class="form-label fw-semibold"></label>
+                <input asp-for="Slug" class="form-control" placeholder="Auto-generated if blank" />
+                <span asp-validation-for="Slug" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select"></select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BrandId" class="form-label fw-semibold"></label>
+                <select asp-for="BrandId" asp-items="Model.BrandOptions" class="form-select">
+                    <option value="">-- Optional --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BasePrice" class="form-label fw-semibold"></label>
+                <input asp-for="BasePrice" class="form-control" type="number" step="0.01" min="0" />
+                <span asp-validation-for="BasePrice" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="GoalTag" class="form-label fw-semibold"></label>
+                <select asp-for="GoalTag" asp-items="Html.GetEnumSelectList<GoalTag>()" class="form-select">
+                    <option value="">-- Optional --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PrimaryImage" class="form-label fw-semibold"></label>
+                <input asp-for="PrimaryImage" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ExtraImages" class="form-label fw-semibold"></label>
+                <input asp-for="ExtraImages" class="form-control" type="file" multiple accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="col-12"><hr /></div>
+            <h5 class="fw-bold mb-0">Initial Variant &amp; Stock</h5>
+
+            <div class="col-md-4">
+                <label asp-for="InitialVariantLabel" class="form-label fw-semibold"></label>
+                <input asp-for="InitialVariantLabel" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="InitialSku" class="form-label fw-semibold"></label>
+                <input asp-for="InitialSku" class="form-control" placeholder="Auto-generated if blank" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="InitialStock" class="form-label fw-semibold"></label>
+                <input asp-for="InitialStock" class="form-control" type="number" min="0" />
+                <span asp-validation-for="InitialStock" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-af-primary">Create Product</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

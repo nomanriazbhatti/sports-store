@@ -1,0 +1,72 @@
+@model InventoryListViewModel
+@{
+    ViewData["Title"] = "Inventory & Stock";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Inventory &amp; Stock Adjustments</h3>
+    <a asp-action="Index" asp-route-lowStockOnly="@(!Model.LowStockOnly)" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-exclamation-triangle me-1"></i>@(Model.LowStockOnly ? "Show All" : "Low Stock Only (<= 5)")
+    </a>
+</div>
+
+<form method="get" class="mb-3">
+    <input type="hidden" name="lowStockOnly" value="@Model.LowStockOnly" />
+    <div class="input-group">
+        <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by product, variant, or SKU..." />
+        <button class="btn btn-outline-secondary" type="submit">Filter</button>
+    </div>
+</form>
+
+<div class="af-card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Variant</th>
+                    <th>SKU</th>
+                    <th>Stock</th>
+                    <th>Manual Adjustment</th>
+                    <th class="text-end">History</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.Variants)
+                {
+                    <tr>
+                        <td class="fw-semibold">@v.Product.Name</td>
+                        <td>@v.VariantLabel</td>
+                        <td class="small text-muted">@v.Sku</td>
+                        <td>
+                            @if (v.StockQuantity == 0)
+                            {
+                                <span class="badge bg-danger">Out of stock (0)</span>
+                            }
+                            else if (v.StockQuantity <= 5)
+                            {
+                                <span class="badge bg-warning text-dark">Low (@v.StockQuantity)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@v.StockQuantity</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="Adjust" method="post" class="d-flex gap-1" style="max-width:210px;">
+                                <input type="hidden" name="ProductVariantId" value="@v.Id" />
+                                <input type="number" name="QuantityChange" class="form-control form-control-sm" placeholder="+10 or -2" required />
+                                <button type="submit" class="btn btn-af-primary btn-sm">Apply</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="History" asp-route-id="@v.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-clock-history"></i> Log
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

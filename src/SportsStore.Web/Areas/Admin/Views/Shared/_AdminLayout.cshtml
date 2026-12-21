@@ -1,0 +1,45 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="af-admin-sidebar p-3">
+            <h6 class="text-uppercase text-warning fw-bold small mb-3 px-2">Admin Navigation</h6>
+            <nav class="nav flex-column gap-1">
+                <a class="nav-link @(ctrl == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+                <a class="nav-link @(ctrl == "Products" ? "active" : "")" asp-area="Admin" asp-controller="Products" asp-action="Index">
+                    <i class="bi bi-box-seam me-2"></i>Products &amp; Variants
+                </a>
+                <a class="nav-link @(ctrl == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                    <i class="bi bi-tags me-2"></i>Categories
+                </a>
+                <a class="nav-link @(ctrl == "Brands" ? "active" : "")" asp-area="Admin" asp-controller="Brands" asp-action="Index">
+                    <i class="bi bi-award me-2"></i>Brands
+                </a>
+                <a class="nav-link @(ctrl == "Inventory" ? "active" : "")" asp-area="Admin" asp-controller="Inventory" asp-action="Index">
+                    <i class="bi bi-boxes me-2"></i>Inventory &amp; Stock
+                </a>
+                <a class="nav-link @(ctrl == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                    <i class="bi bi-receipt me-2"></i>Orders
+                </a>
+                <a class="nav-link @(ctrl == "Reviews" ? "active" : "")" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
+                    <i class="bi bi-star-half me-2"></i>Reviews
+                </a>
+                <a class="nav-link @(ctrl == "Reports" ? "active" : "")" asp-area="Admin" asp-controller="Reports" asp-action="Index">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>Reports &amp; CSV
+                </a>
+            </nav>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

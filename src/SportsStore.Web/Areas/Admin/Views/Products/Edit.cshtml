@@ -1,0 +1,149 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = $"Edit {Model.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Edit Product</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Products</a>
+</div>
+
+<div class="af-card p-4 mb-4">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label fw-semibold"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Slug" class="form-label fw-semibold"></label>
+                <input asp-for="Slug" class="form-control" />
+                <span asp-validation-for="Slug" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BrandId" class="form-label fw-semibold"></label>
+                <select asp-for="BrandId" asp-items="Model.BrandOptions" class="form-select">
+                    <option value="">-- Optional --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BasePrice" class="form-label fw-semibold"></label>
+                <input asp-for="BasePrice" class="form-control" type="number" step="0.01" min="0" />
+                <span asp-validation-for="BasePrice" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="GoalTag" class="form-label fw-semibold"></label>
+                <select asp-for="GoalTag" asp-items="Html.GetEnumSelectList<GoalTag>()" class="form-select">
+                    <option value="">-- Optional --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PrimaryImage" class="form-label fw-semibold"></label>
+                <input asp-for="PrimaryImage" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                @if (!string.IsNullOrWhiteSpace(Model.ExistingPrimaryImagePath))
+                {
+                    <img src="@Model.ExistingPrimaryImagePath" alt="@Model.Name" class="mt-2 rounded border" style="height:64px;" />
+                }
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ExtraImages" class="form-label fw-semibold"></label>
+                <input asp-for="ExtraImages" class="form-control" type="file" multiple accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-af-primary mt-3">Save Changes</button>
+    </form>
+
+    @if (Model.ExistingImages.Any())
+    {
+        <hr class="my-4" />
+        <h6 class="fw-bold">Extra Gallery Images</h6>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var img in Model.ExistingImages)
+            {
+                <div class="border rounded p-2 text-center">
+                    <img src="@img.ImagePath" alt="Gallery" style="height:80px;width:80px;object-fit:cover;" class="d-block mb-2 rounded" />
+                    <form asp-action="DeleteImage" method="post">
+                        <input type="hidden" name="imageId" value="@img.Id" />
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="af-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Variants &amp; Stock</h5>
+        <a asp-action="AddVariant" asp-route-productId="@Model.Id" class="btn btn-af-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Variant
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Label</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.Variants)
+                {
+                    <tr>
+                        <td class="fw-semibold">@v.VariantLabel</td>
+                        <td class="small text-muted">@v.Sku</td>
+                        <td>@PriceHelper.FormatPkr(v.PriceOverride ?? Model.BasePrice)</td>
+                        <td>
+                            <span class="badge @(v.StockQuantity <= 5 ? "bg-danger" : "bg-success")">@v.StockQuantity</span>
+                        </td>
+                        <td>
+                            <span class="badge @(v.IsActive ? "bg-success" : "bg-secondary")">@(v.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-controller="Inventory" asp-action="History" asp-route-id="@v.Id" class="btn btn-outline-secondary btn-sm">History</a>
+                            <a asp-action="EditVariant" asp-route-id="@v.Id" class="btn btn-outline-primary btn-sm">Edit</a>
+                            <form asp-action="DeleteVariant" asp-route-id="@v.Id" asp-route-productId="@Model.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this variant?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
