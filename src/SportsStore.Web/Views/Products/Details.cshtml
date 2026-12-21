@@ -1,0 +1,297 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var firstVariant = Model.ActiveVariants.FirstOrDefault();
+    var initialPrice = firstVariant?.PriceOverride ?? Model.Product.BasePrice;
+    var initialStock = firstVariant?.StockQuantity ?? 0;
+    var productUrl = Context.Request.Scheme + "://" + Context.Request.Host + Context.Request.Path;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+        @if (Model.Product.Category.ParentCategory is not null)
+        {
+            <li class="breadcrumb-item">
+                <a asp-controller="Products" asp-action="Index" asp-route-category="@Model.Product.Category.ParentCategory.Slug">
+                    @Model.Product.Category.ParentCategory.Name
+                </a>
+            </li>
+        }
+        <li class="breadcrumb-item">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="@Model.Product.Category.Slug">
+                @Model.Product.Category.Name
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="af-card p-3">
+            <img id="mainProductImg"
+                 src="@(string.IsNullOrWhiteSpace(Model.Product.PrimaryImagePath) ? "/images/seed/arenafit-agility-cones.svg" : Model.Product.PrimaryImagePath)"
+                 alt="@Model.Product.Name"
+                 class="w-100 rounded" style="max-height: 420px; object-fit: cover;" />
+
+            @if (Model.Product.Images.Any())
+            {
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    @if (!string.IsNullOrWhiteSpace(Model.Product.PrimaryImagePath))
+                    {
+                        <img src="@Model.Product.PrimaryImagePath" alt="Main" class="rounded border thumb-img"
+                             style="width:70px;height:70px;object-fit:cover;cursor:pointer;"
+                             onclick="document.getElementById('mainProductImg').src=this.src" />
+                    }
+                    @foreach (var img in Model.Product.Images)
+                    {
+                        <img src="@img.ImagePath" alt="Gallery" class="rounded border thumb-img"
+                             style="width:70px;height:70px;object-fit:cover;cursor:pointer;"
+                             onclick="document.getElementById('mainProductImg').src=this.src" />
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="af-card p-4 h-100">
+            <div class="small text-muted mb-1">
+                @Model.Product.Category.Name
+                @if (Model.Product.Brand is not null)
+                {
+                    <span>&bull; @Model.Product.Brand.Name</span>
+                }
+            </div>
+            <h2 class="fw-bold mb-2">@Model.Product.Name</h2>
+
+            <div class="mb-3">
+                @{
+                    var rounded = (int)Math.Round(Model.AverageRating);
+                }
+                <span class="text-warning">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="bi @(i <= rounded ? "bi-star-fill" : "bi-star")"></i>
+                    }
+                </span>
+                <span class="small text-muted ms-1">@Model.AverageRating.ToString("0.0") (@Model.ApprovedReviews.Count reviews)</span>
+            </div>
+
+            <div id="variantPrice" class="fs-3 fw-bold text-dark mb-2">
+                @PriceHelper.FormatPkr(initialPrice)
+            </div>
+
+            <div class="mb-3">
+                <span id="stockBadge" class="badge @(initialStock == 0 ? "bg-danger" : initialStock <= 5 ? "bg-warning text-dark" : "bg-success")">
+                    @(initialStock == 0 ? "Out of stock" : initialStock <= 5 ? $"Only {initialStock} left" : "In stock")
+                </span>
+                <span class="small text-muted ms-2">SKU: <span id="variantSku">@(firstVariant?.Sku ?? "N/A")</span></span>
+            </div>
+
+            <p class="text-muted mb-4">@Model.Product.Description</p>
+
+            @if (Model.ActiveVariants.Any())
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Select Option / Variant</label>
+                    <div class="d-flex flex-wrap gap-2" id="variantChips">
+                        @for (int i = 0; i < Model.ActiveVariants.Count; i++)
+                        {
+                            var v = Model.ActiveVariants[i];
+                            var vPrice = v.PriceOverride ?? Model.Product.BasePrice;
+                            <button type="button"
+                                    class="af-variant-chip @(i == 0 ? "active" : "")"
+                                    data-variant-id="@v.Id"
+                                    data-variant-label="@v.VariantLabel"
+                                    data-sku="@v.Sku"
+                                    data-price="@vPrice"
+                                    data-stock="@v.StockQuantity">
+                                @v.VariantLabel
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <form asp-controller="Cart" asp-action="Add" method="post" class="mt-4">
+                    <input type="hidden" id="selectedVariantId" name="productVariantId" value="@firstVariant?.Id" />
+
+                    <div class="row g-2 align-items-center mb-3">
+                        <div class="col-auto">
+                            <label for="qtyInput" class="form-label fw-semibold mb-0">Quantity:</label>
+                        </div>
+                        <div class="col-4 col-sm-3">
+                            <input type="number" id="qtyInput" name="quantity" value="1" min="1"
+                                   max="@Math.Max(1, initialStock)" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" id="addToCartBtn" class="btn btn-af-primary btn-lg flex-grow-1"
+                                disabled="@(initialStock <= 0)">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        </button>
+                        <a id="whatsappOrderBtn" href="@Model.InitialWhatsAppUrl" target="_blank" rel="noopener noreferrer"
+                           class="btn btn-af-whatsapp btn-lg">
+                            <i class="bi bi-whatsapp me-2"></i>Order on WhatsApp
+                        </a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<section class="af-card p-4 mb-5" id="reviews">
+    <h4 class="fw-bold mb-3">Customer Reviews (@Model.ApprovedReviews.Count)</h4>
+
+    @if (Model.CanReview)
+    {
+        <form asp-controller="Reviews" asp-action="Create" method="post" class="border rounded p-3 mb-4 bg-light">
+            <input type="hidden" name="ProductId" value="@Model.Product.Id" />
+            <input type="hidden" name="Slug" value="@Model.Product.Slug" />
+            <h6 class="fw-bold mb-2">Write a Review</h6>
+            <div class="row g-2 mb-2">
+                <div class="col-md-3">
+                    <select name="Rating" class="form-select form-select-sm" required>
+                        <option value="5">5 Stars - Excellent</option>
+                        <option value="4">4 Stars - Very Good</option>
+                        <option value="3">3 Stars - Good</option>
+                        <option value="2">2 Stars - Fair</option>
+                        <option value="1">1 Star - Poor</option>
+                    </select>
+                </div>
+                <div class="col-md-9">
+                    <input type="text" name="Title" class="form-control form-control-sm" placeholder="Review title" maxlength="100" required />
+                </div>
+            </div>
+            <textarea name="Comment" class="form-control form-control-sm mb-2" rows="2" placeholder="Share your experience..." maxlength="1000" required></textarea>
+            <button type="submit" class="btn btn-af-primary btn-sm">Submit Review</button>
+        </form>
+    }
+
+    @if (!Model.ApprovedReviews.Any())
+    {
+        <p class="text-muted mb-0">No reviews yet. Customers with a delivered order can leave the first review.</p>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var r in Model.ApprovedReviews)
+            {
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                        <strong>@r.Title</strong>
+                        <span class="small text-muted">@r.CreatedAtUtc.ToString("dd MMM yyyy")</span>
+                    </div>
+                    <div class="text-warning small mb-1">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(i <= r.Rating ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                        <span class="text-muted ms-2">by @r.User.FullName</span>
+                    </div>
+                    <p class="mb-0 small">@r.Comment</p>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.RelatedProducts.Any())
+{
+    <section>
+        <h4 class="fw-bold mb-3">Related Products</h4>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var card in Model.RelatedProducts)
+            {
+                <partial name="_ProductCard" model="card" />
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <div id="productPageMeta" class="d-none"
+         data-product-name="@Model.Product.Name"
+         data-product-url="@productUrl"
+         data-wa-number="@Model.WhatsAppNumber"></div>
+    <script>
+        (function () {
+            const meta = document.getElementById('productPageMeta');
+            const productName = meta.dataset.productName;
+            const productUrl = meta.dataset.productUrl;
+            const waNumber = meta.dataset.waNumber;
+
+            const chips = document.querySelectorAll('.af-variant-chip');
+            const variantInput = document.getElementById('selectedVariantId');
+            const priceEl = document.getElementById('variantPrice');
+            const skuEl = document.getElementById('variantSku');
+            const stockBadge = document.getElementById('stockBadge');
+            const qtyInput = document.getElementById('qtyInput');
+            const addBtn = document.getElementById('addToCartBtn');
+            const waBtn = document.getElementById('whatsappOrderBtn');
+
+            let currentVariant = chips[0];
+
+            function formatPkr(val) {
+                return 'Rs. ' + Number(val).toLocaleString('en-US', { maximumFractionDigits: 0 });
+            }
+
+            function updateWhatsAppLink() {
+                if (!currentVariant || !waBtn) return;
+                const label = currentVariant.dataset.variantLabel;
+                const unitPrice = Number(currentVariant.dataset.price);
+                const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10));
+                const total = unitPrice * qty;
+                const msg =
+                    `Assalam-o-Alaikum ArenaFit! I would like to order:\n` +
+                    `Product: ${productName}\n` +
+                    `Variant: ${label}\n` +
+                    `Quantity: ${qty}\n` +
+                    `Price: ${formatPkr(total)} (${formatPkr(unitPrice)} each)\n` +
+                    `Payment: Cash on Delivery\n` +
+                    `Link: ${productUrl}`;
+                waBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+            }
+
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    currentVariant = chip;
+
+                    const stock = parseInt(chip.dataset.stock, 10);
+                    variantInput.value = chip.dataset.variantId;
+                    priceEl.textContent = formatPkr(chip.dataset.price);
+                    skuEl.textContent = chip.dataset.sku;
+
+                    if (stock <= 0) {
+                        stockBadge.className = 'badge bg-danger';
+                        stockBadge.textContent = 'Out of stock';
+                        addBtn.disabled = true;
+                        qtyInput.max = 1;
+                    } else if (stock <= 5) {
+                        stockBadge.className = 'badge bg-warning text-dark';
+                        stockBadge.textContent = `Only ${stock} left`;
+                        addBtn.disabled = false;
+                        qtyInput.max = stock;
+                        if (parseInt(qtyInput.value, 10) > stock) qtyInput.value = stock;
+                    } else {
+                        stockBadge.className = 'badge bg-success';
+                        stockBadge.textContent = 'In stock';
+                        addBtn.disabled = false;
+                        qtyInput.max = stock;
+                    }
+
+                    updateWhatsAppLink();
+                });
+            });
+
+            if (qtyInput) {
+                qtyInput.addEventListener('input', updateWhatsAppLink);
+            }
+        })();
+    </script>
+}

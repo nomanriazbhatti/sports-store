@@ -1,0 +1,163 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = Model.CurrentCategory?.Name ?? "Shop All Products";
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Shop All</a></li>
+        @if (Model.CurrentCategory?.ParentCategory is not null)
+        {
+            <li class="breadcrumb-item">
+                <a asp-controller="Products" asp-action="Index" asp-route-category="@Model.CurrentCategory.ParentCategory.Slug">
+                    @Model.CurrentCategory.ParentCategory.Name
+                </a>
+            </li>
+        }
+        @if (Model.CurrentCategory is not null)
+        {
+            <li class="breadcrumb-item active" aria-current="page">@Model.CurrentCategory.Name</li>
+        }
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="af-card p-3">
+            <h5 class="fw-bold mb-3">Filters</h5>
+            <form method="get" asp-action="Index">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <input type="text" name="q" value="@Model.Query" class="form-control form-control-sm" placeholder="Product name..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.Categories.Where(c => c.ParentCategoryId == null))
+                        {
+                            <option value="@cat.Slug" selected="@(Model.CategorySlug == cat.Slug)">@cat.Name</option>
+                            @foreach (var sub in Model.Categories.Where(s => s.ParentCategoryId == cat.Id))
+                            {
+                                <option value="@sub.Slug" selected="@(Model.CategorySlug == sub.Slug)">&nbsp;&nbsp;&mdash; @sub.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Brand</label>
+                    <select name="brandId" class="form-select form-select-sm">
+                        <option value="">All Brands</option>
+                        @foreach (var b in Model.Brands)
+                        {
+                            <option value="@b.Id" selected="@(Model.BrandId == b.Id)">@b.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Goal</label>
+                    <select name="goal" class="form-select form-select-sm">
+                        <option value="">Any Goal</option>
+                        @foreach (GoalTag g in Enum.GetValues<GoalTag>())
+                        {
+                            <option value="@g" selected="@(Model.Goal == g)">@g</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Min (Rs.)</label>
+                        <input type="number" name="minPrice" value="@Model.MinPrice" class="form-control form-control-sm" min="0" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Max (Rs.)</label>
+                        <input type="number" name="maxPrice" value="@Model.MaxPrice" class="form-control form-control-sm" min="0" />
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="inStockOnly" value="true" id="inStockOnly" checked="@Model.InStockOnly" />
+                    <label class="form-check-label small" for="inStockOnly">In stock only</label>
+                </div>
+
+                <input type="hidden" name="sort" value="@Model.Sort" />
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-af-primary btn-sm">Apply Filters</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="text-muted small">
+                Showing <strong>@Model.Products.Count</strong> of <strong>@Model.TotalCount</strong> products
+            </div>
+            <form method="get" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="q" value="@Model.Query" />
+                <input type="hidden" name="category" value="@Model.CategorySlug" />
+                <input type="hidden" name="brandId" value="@Model.BrandId" />
+                <input type="hidden" name="inStockOnly" value="@Model.InStockOnly" />
+                <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+                <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+                <input type="hidden" name="goal" value="@Model.Goal" />
+                <label class="small fw-semibold mb-0">Sort:</label>
+                <select name="sort" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                    <option value="newest" selected="@(Model.Sort == "newest")">Newest</option>
+                    <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: Low to High</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: High to Low</option>
+                    <option value="rating" selected="@(Model.Sort == "rating")">Top Rated</option>
+                </select>
+            </form>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <div class="af-card p-5 text-center">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <h5 class="fw-bold mt-3">No products matched your filters</h5>
+                <a asp-action="Index" class="btn btn-af-primary btn-sm mt-2">Show All Products</a>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+                @foreach (var card in Model.Products)
+                {
+                    <partial name="_ProductCard" model="card" />
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4" aria-label="Product pagination">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-q="@Model.Query"
+                                   asp-route-category="@Model.CategorySlug"
+                                   asp-route-brandId="@Model.BrandId"
+                                   asp-route-inStockOnly="@Model.InStockOnly"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice"
+                                   asp-route-goal="@Model.Goal"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-page="@i">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>

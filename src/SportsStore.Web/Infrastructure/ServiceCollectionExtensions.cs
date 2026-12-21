@@ -53,6 +53,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IImageUploadService, ImageUploadService>();
         services.AddScoped<IAdminCatalogService, AdminCatalogService>();
         services.AddScoped<IInventoryService, InventoryService>();
+        services.AddScoped<IStorefrontService, StorefrontService>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("database");
