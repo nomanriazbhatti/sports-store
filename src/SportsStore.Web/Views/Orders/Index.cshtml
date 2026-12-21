@@ -1,0 +1,58 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h2 class="fw-bold mb-4"><i class="bi bi-box-seam me-2"></i>My Orders</h2>
+
+@if (!Model.Any())
+{
+    <div class="af-card p-5 text-center">
+        <p class="text-muted mb-3">You have not placed any orders yet.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-af-primary">Browse Products</a>
+    </div>
+}
+else
+{
+    <div class="af-card p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date (UTC)</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        var badgeClass = o.Status switch
+                        {
+                            OrderStatus.Delivered => "bg-success",
+                            OrderStatus.Cancelled => "bg-danger",
+                            OrderStatus.Shipped => "bg-info text-dark",
+                            OrderStatus.Processing or OrderStatus.Confirmed => "bg-primary",
+                            _ => "bg-warning text-dark"
+                        };
+                        <tr>
+                            <td class="fw-bold">@o.OrderNumber</td>
+                            <td class="small">@o.PlacedAtUtc.ToString("dd MMM yyyy")</td>
+                            <td>@o.Items.Sum(i => i.Quantity)</td>
+                            <td class="fw-semibold">@PriceHelper.FormatPkr(o.TotalAmount)</td>
+                            <td><span class="badge @badgeClass">@o.Status</span></td>
+                            <td class="small">@(o.Payment?.Status.ToString() ?? "Pending") (COD)</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-outline-primary btn-sm">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

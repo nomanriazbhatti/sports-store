@@ -1,0 +1,19 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<div class="af-card p-4 p-md-5 text-center mb-4">
+    <i class="bi bi-check-circle-fill text-success display-1"></i>
+    <h2 class="fw-bold mt-3">Thank You! Your Order is Placed</h2>
+    <p class="text-muted mb-2">Order Number: <strong class="text-dark fs-5">@Model.OrderNumber</strong></p>
+    <p class="small text-muted mb-4">
+        Payment Method: <strong>Cash on Delivery</strong> &bull;
+        Payment Status: <span class="badge bg-warning text-dark">@Model.Payment?.Status</span> &bull;
+        Total Payable: <strong>@PriceHelper.FormatPkr(Model.TotalAmount)</strong>
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-af-primary">View Order Details</a>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Continue Shopping</a>
+    </div>
+</div>

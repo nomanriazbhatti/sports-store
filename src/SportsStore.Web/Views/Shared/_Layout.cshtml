@@ -58,6 +58,7 @@
                             <a class="nav-link position-relative" asp-area="" asp-controller="Cart" asp-action="Index">
                                 <i class="bi bi-cart3 fs-5"></i>
                                 <span class="ms-1">Cart</span>
+                                @await Component.InvokeAsync("CartBadge")
                             </a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)

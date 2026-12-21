@@ -54,6 +54,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAdminCatalogService, AdminCatalogService>();
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<IStorefrontService, StorefrontService>();
+        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<IOrderService, OrderService>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("database");

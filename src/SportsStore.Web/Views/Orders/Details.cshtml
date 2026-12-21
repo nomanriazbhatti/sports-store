@@ -1,0 +1,102 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="fw-bold mb-0">Order @Model.OrderNumber</h2>
+        <div class="small text-muted">Placed on @Model.PlacedAtUtc.ToString("dd MMM yyyy HH:mm") UTC</div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to My Orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="af-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Items</h5>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Option</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th class="text-end">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.ProductNameSnapshot</td>
+                            <td>@item.VariantLabelSnapshot</td>
+                            <td>@PriceHelper.FormatPkr(item.UnitPrice)</td>
+                            <td>@item.Quantity</td>
+                            <td class="text-end fw-semibold">@PriceHelper.FormatPkr(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <hr />
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Subtotal</span><span>@PriceHelper.FormatPkr(Model.SubTotal)</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Delivery Fee</span><span>@(Model.DeliveryFee == 0 ? "FREE" : PriceHelper.FormatPkr(Model.DeliveryFee))</span>
+            </div>
+            <div class="d-flex justify-content-between fs-5 fw-bold mt-2">
+                <span>Total</span><span>@PriceHelper.FormatPkr(Model.TotalAmount)</span>
+            </div>
+        </div>
+
+        <div class="af-card p-4">
+            <h5 class="fw-bold mb-3">Status Timeline</h5>
+            <div class="af-timeline">
+                @foreach (var h in Model.StatusHistory)
+                {
+                    <div class="af-timeline-item">
+                        <div class="fw-bold">@h.ToStatus</div>
+                        <div class="small text-muted">@h.ChangedAtUtc.ToString("dd MMM yyyy HH:mm") UTC</div>
+                        @if (!string.IsNullOrWhiteSpace(h.Note))
+                        {
+                            <div class="small">@h.Note</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="af-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Delivery &amp; Payment</h5>
+            <div class="mb-2"><strong>Status:</strong> <span class="badge bg-primary">@Model.Status</span></div>
+            <div class="mb-2"><strong>Payment:</strong> Cash on Delivery (<span class="badge bg-secondary">@Model.Payment?.Status</span>)</div>
+            <hr />
+            <div class="small">
+                <div class="fw-bold">@Model.RecipientName</div>
+                <div>@Model.Phone</div>
+                <div>@Model.Line1</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Line2))
+                {
+                    <div>@Model.Line2</div>
+                }
+                <div>@Model.City, @Model.Province @Model.PostalCode</div>
+            </div>
+        </div>
+
+        @if (Model.Status == OrderStatus.Pending)
+        {
+            <div class="af-card p-4 border-danger">
+                <h6 class="fw-bold text-danger">Cancel Order</h6>
+                <p class="small text-muted">You can cancel this order while it is still Pending.</p>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                      onsubmit="return confirm('Cancel this order and restore stock?');">
+                    <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Reason (optional)" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cancel Order</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
