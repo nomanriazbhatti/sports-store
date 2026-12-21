@@ -1,0 +1,100 @@
+@model AdminReportsViewModel
+@{
+    ViewData["Title"] = "Reports & CSV Export";
+}
+
+<h3 class="fw-bold mb-3">Sales &amp; Order Reports</h3>
+
+<form method="get" class="af-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">To Date</label>
+            <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-af-primary btn-sm w-100">Apply Date Range</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="af-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Daily Sales</h5>
+                <a asp-action="ExportCsv" asp-route-type="daily" asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Download CSV</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Date</th><th>Orders</th><th class="text-end">Revenue</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.DailySales)
+                    {
+                        <tr><td>@r.Date.ToString("yyyy-MM-dd")</td><td>@r.OrderCount</td><td class="text-end">@PriceHelper.FormatPkr(r.Revenue)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="af-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Order Status Report</h5>
+                <a asp-action="ExportCsv" asp-route-type="status" asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Download CSV</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Status</th><th>Orders</th><th class="text-end">Total Value</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.StatusSummary)
+                    {
+                        <tr><td>@r.Status</td><td>@r.OrderCount</td><td class="text-end">@PriceHelper.FormatPkr(r.TotalValue)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="af-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Product-Wise Sales</h5>
+                <a asp-action="ExportCsv" asp-route-type="products" asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Download CSV</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Product</th><th>Variant</th><th>SKU</th><th>Qty Sold</th><th class="text-end">Revenue</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.ProductSales)
+                    {
+                        <tr><td>@r.ProductName</td><td>@r.VariantLabel</td><td class="small text-muted">@r.Sku</td><td>@r.QuantitySold</td><td class="text-end">@PriceHelper.FormatPkr(r.Revenue)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="af-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Customer Order History</h5>
+                <a asp-action="ExportCsv" asp-route-type="customers" asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Download CSV</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Customer</th><th>Email</th><th>Orders</th><th class="text-end">Total Spent</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.CustomerHistory)
+                    {
+                        <tr><td>@r.CustomerName</td><td>@r.Email</td><td>@r.OrderCount</td><td class="text-end">@PriceHelper.FormatPkr(r.TotalSpent)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

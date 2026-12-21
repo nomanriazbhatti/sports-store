@@ -1,0 +1,107 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var nextOptions = Model.Status switch
+    {
+        OrderStatus.Pending => new[] { OrderStatus.Confirmed, OrderStatus.Cancelled },
+        OrderStatus.Confirmed => new[] { OrderStatus.Processing, OrderStatus.Cancelled },
+        OrderStatus.Processing => new[] { OrderStatus.Shipped, OrderStatus.Cancelled },
+        OrderStatus.Shipped => new[] { OrderStatus.Delivered },
+        _ => Array.Empty<OrderStatus>()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Order @Model.OrderNumber</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="af-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Order Items</h5>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Option</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.ProductNameSnapshot</td>
+                            <td>@item.VariantLabelSnapshot</td>
+                            <td>@PriceHelper.FormatPkr(item.UnitPrice)</td>
+                            <td>@item.Quantity</td>
+                            <td class="text-end fw-semibold">@PriceHelper.FormatPkr(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <hr />
+            <div class="d-flex justify-content-between small"><span>Subtotal</span><span>@PriceHelper.FormatPkr(Model.SubTotal)</span></div>
+            <div class="d-flex justify-content-between small"><span>Delivery</span><span>@PriceHelper.FormatPkr(Model.DeliveryFee)</span></div>
+            <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total</span><span>@PriceHelper.FormatPkr(Model.TotalAmount)</span></div>
+        </div>
+
+        <div class="af-card p-4">
+            <h5 class="fw-bold mb-3">Status History</h5>
+            <div class="af-timeline">
+                @foreach (var h in Model.StatusHistory)
+                {
+                    <div class="af-timeline-item">
+                        <div class="fw-bold">@h.FromStatus &rarr; @h.ToStatus</div>
+                        <div class="small text-muted">@h.ChangedAtUtc.ToString("dd MMM yyyy HH:mm") UTC &bull; @(h.ChangedByUser?.Email ?? "System")</div>
+                        @if (!string.IsNullOrWhiteSpace(h.Note))
+                        {
+                            <div class="small">@h.Note</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="af-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Status &amp; Payment</h5>
+            <div class="mb-2"><strong>Current Status:</strong> <span class="badge bg-primary">@Model.Status</span></div>
+            <div class="mb-3"><strong>Payment:</strong> Cash on Delivery (<span class="badge bg-secondary">@Model.Payment?.Status</span>)</div>
+
+            @if (nextOptions.Any())
+            {
+                <form asp-action="UpdateStatus" method="post" class="border-top pt-3">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <label class="form-label small fw-semibold">Update Status</label>
+                    <select name="newStatus" class="form-select form-select-sm mb-2">
+                        @foreach (var s in nextOptions)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    <input type="text" name="note" class="form-control form-control-sm mb-2" placeholder="Note (optional)" />
+                    <button type="submit" class="btn btn-af-primary btn-sm w-100">Update Status</button>
+                </form>
+            }
+        </div>
+
+        <div class="af-card p-4">
+            <h6 class="fw-bold mb-2">Delivery Address</h6>
+            <div class="small">
+                <div class="fw-semibold">@Model.RecipientName</div>
+                <div>@Model.Phone</div>
+                <div>@Model.Line1</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Line2))
+                {
+                    <div>@Model.Line2</div>
+                }
+                <div>@Model.City, @Model.Province @Model.PostalCode</div>
+            </div>
+        </div>
+    </div>
+</div>

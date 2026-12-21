@@ -1,0 +1,139 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h3 class="fw-bold mb-4">Dashboard</h3>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+        <div class="af-card p-3">
+            <div class="small text-muted">Total Sales (Delivered)</div>
+            <div class="fs-5 fw-bold text-success">@PriceHelper.FormatPkr(Model.TotalSales)</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="af-card p-3">
+            <div class="small text-muted">Total Orders</div>
+            <div class="fs-4 fw-bold">@Model.TotalOrders</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="af-card p-3">
+            <div class="small text-muted">Pending Orders</div>
+            <div class="fs-4 fw-bold text-warning">@Model.PendingOrders</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="af-card p-3">
+            <div class="small text-muted">Active Products</div>
+            <div class="fs-4 fw-bold">@Model.TotalProducts</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="af-card p-3">
+            <div class="small text-muted">Customers</div>
+            <div class="fs-4 fw-bold">@Model.TotalCustomers</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="af-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Orders (Last 7 Days)</h5>
+            <canvas id="ordersChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="af-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Low Stock (&le; 5)</h5>
+                <a asp-controller="Inventory" asp-action="Index" asp-route-lowStockOnly="true" class="small">View All</a>
+            </div>
+            @if (!Model.LowStockVariants.Any())
+            {
+                <p class="text-muted small mb-0">All variants are well stocked.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush small">
+                    @foreach (var v in Model.LowStockVariants)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <span>@v.Product.Name (@v.VariantLabel)</span>
+                            <span class="badge @(v.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark")">@v.StockQuantity</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="af-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Orders</h5>
+        <a asp-controller="Orders" asp-action="Index" class="small">Manage Orders</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date (UTC)</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.RecentOrders)
+                {
+                    <tr>
+                        <td class="fw-bold">@o.OrderNumber</td>
+                        <td class="small">@o.User.FullName</td>
+                        <td class="small">@o.PlacedAtUtc.ToString("dd MMM yyyy")</td>
+                        <td class="fw-semibold">@PriceHelper.FormatPkr(o.TotalAmount)</td>
+                        <td><span class="badge bg-primary">@o.Status</span></td>
+                        <td class="text-end">
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-outline-primary btn-sm">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <div id="chartData" class="d-none"
+         data-labels="@string.Join("|", Model.ChartLabels)"
+         data-counts="@string.Join(",", Model.ChartOrderCounts)"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const el = document.getElementById('chartData');
+            const labels = el.dataset.labels ? el.dataset.labels.split('|') : [];
+            const counts = el.dataset.counts ? el.dataset.counts.split(',').map(Number) : [];
+            const ctx = document.getElementById('ordersChart');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Orders',
+                        data: counts,
+                        backgroundColor: '#ff6a1a',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        })();
+    </script>
+}
