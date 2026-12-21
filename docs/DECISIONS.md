@@ -29,3 +29,9 @@ This file records technical decisions made during development so they are easy t
 6. **Generated SVG placeholder images for seeded products**
    - **Context:** Section 8 specifies not downloading images from the internet and using generated SVG files for seeded products.
    - **Decision:** `DbSeeder` generates clean category-colored SVG cards under `wwwroot/images/seed/<slug>.svg` so every product renders an image immediately offline and in Docker.
+
+## Phase 8 Decisions
+
+7. **Container user (`root`) in `Dockerfile`**
+   - **Context:** Normally, running a container as a non-root user improves defense-in-depth. However, Azure App Service for Linux mounts `/home/uploads` with root ownership (`WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`).
+   - **Decision:** Kept the default container user (`root`) as required by Section 9 so the web app can write uploaded product images to `/home/uploads` on Azure and `/app/uploads` in Docker Compose without permission errors.
