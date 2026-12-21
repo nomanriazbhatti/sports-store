@@ -1,8 +1,77 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="af-hero p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-warning text-dark fw-semibold mb-2">Pakistan's Sports &amp; Fitness Store</span>
+            <h1 class="display-5 fw-bold mb-3">Gear Up for Every Match &amp; Workout</h1>
+            <p class="lead text-light opacity-75 mb-4">
+                Authentic cricket, football, badminton, gym &amp; home fitness equipment delivered nationwide.
+                Pay with <strong>Cash on Delivery</strong> &mdash; free delivery on orders of
+                <strong>@PriceHelper.FormatPkr(Model.FreeDeliveryThreshold)</strong> or more!
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-af-primary btn-lg px-4">
+                    <i class="bi bi-bag-check me-2"></i>Shop All Gear
+                </a>
+                <a asp-controller="Products" asp-action="Index" asp-route-goal="Strength" class="btn btn-outline-light btn-lg px-4">
+                    Strength &amp; Gym
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-trophy-fill text-warning" style="font-size: 7rem;"></i>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Shop by Category</h3>
+        <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-semibold">View All &rarr;</a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach (var cat in Model.FeaturedCategories)
+        {
+            <div class="col">
+                <a asp-controller="Products" asp-action="Index" asp-route-category="@cat.Slug"
+                   class="af-card p-3 d-block text-center text-decoration-none text-dark h-100">
+                    <i class="bi bi-grid-fill text-warning fs-3 d-block mb-2"></i>
+                    <div class="fw-bold">@cat.Name</div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Newest Arrivals</h3>
+        <a asp-controller="Products" asp-action="Index" asp-route-sort="newest" class="text-decoration-none fw-semibold">See More &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @foreach (var card in Model.NewestProducts)
+        {
+            <partial name="_ProductCard" model="card" />
+        }
+    </div>
+</section>
+
+@if (Model.TopRatedProducts.Any())
+{
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Top Rated Gear</h3>
+            <a asp-controller="Products" asp-action="Index" asp-route-sort="rating" class="text-decoration-none fw-semibold">Top Rated &rarr;</a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var card in Model.TopRatedProducts)
+            {
+                <partial name="_ProductCard" model="card" />
+            }
+        </div>
+    </section>
+}
