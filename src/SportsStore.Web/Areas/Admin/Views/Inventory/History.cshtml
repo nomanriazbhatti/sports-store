@@ -1,0 +1,42 @@
+@model StockHistoryViewModel
+@{
+    ViewData["Title"] = "Stock Movement History";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Stock History: @Model.Variant.Product.Name</h3>
+        <div class="text-muted small">Variant: @Model.Variant.VariantLabel | SKU: @Model.Variant.Sku | Current Stock: <strong>@Model.Variant.StockQuantity</strong></div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Inventory</a>
+</div>
+
+<div class="af-card p-3">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Date (UTC)</th>
+                <th>Change</th>
+                <th>Reason</th>
+                <th>Order</th>
+                <th>By</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.Movements)
+            {
+                <tr>
+                    <td class="small">@m.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <span class="badge @(m.QuantityChange >= 0 ? "bg-success" : "bg-danger")">
+                            @(m.QuantityChange >= 0 ? $"+{m.QuantityChange}" : m.QuantityChange.ToString())
+                        </span>
+                    </td>
+                    <td>@m.Reason</td>
+                    <td class="small">@(m.Order?.OrderNumber ?? "—")</td>
+                    <td class="small text-muted">@(m.CreatedByUser?.Email ?? "System")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

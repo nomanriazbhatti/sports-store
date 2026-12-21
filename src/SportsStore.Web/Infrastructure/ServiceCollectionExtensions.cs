@@ -50,6 +50,9 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IImageUploadService, ImageUploadService>();
+        services.AddScoped<IAdminCatalogService, AdminCatalogService>();
+        services.AddScoped<IInventoryService, InventoryService>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("database");
