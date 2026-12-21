@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsStore.Web.Data;
 using SportsStore.Web.Infrastructure.Options;
 using SportsStore.Web.Models.Entities;
-
+using SportsStore.Web.Services;
 using StoreOptions = SportsStore.Web.Infrastructure.Options.StoreOptions;
 
 namespace SportsStore.Web.Infrastructure;
@@ -39,6 +39,17 @@ public static class ServiceCollectionExtensions
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/Account/Login";
+            options.AccessDeniedPath = "/Account/AccessDenied";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        });
+
+        services.AddScoped<IProfileService, ProfileService>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("database");

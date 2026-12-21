@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsStore.Web.Data;
 using SportsStore.Web.Data.Seed;
@@ -6,7 +7,10 @@ using SportsStore.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 builder.Services.AddApplicationServices(builder.Configuration);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
