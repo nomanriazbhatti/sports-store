@@ -1,6 +1,6 @@
-# NR Fitness Zone (SportsStore)
+# ArenaFit (SportsStore)
 
-An ASP.NET Core MVC (.NET 10) e-commerce web application for **NR Fitness Zone** — an online sports and fitness equipment store for Pakistan (Cash on Delivery, PKR currency).
+An ASP.NET Core MVC (.NET 10) e-commerce web application for **ArenaFit** — an online sports and fitness equipment store for Pakistan (Cash on Delivery, PKR currency).
 
 > **Status:** Phase 0 (Repository Scaffolding) complete. Full documentation will be expanded as phases progress.
 
