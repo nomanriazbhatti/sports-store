@@ -1,0 +1,13 @@
+**/.git
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/TestResults
+.env
+*.user
+*.suo
+*.pubxml
+src/SportsStore.Web/wwwroot/uploads/*
+!src/SportsStore.Web/wwwroot/uploads/.gitkeep
+docs/

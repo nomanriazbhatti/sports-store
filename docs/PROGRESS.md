@@ -10,6 +10,6 @@
 - [x] **Phase 5:** Cart, checkout, COD payment, orders, status workflow, customer order history and cancellation, inventory automation (Modules 6, 7, 8, 10), with xUnit tests for cart and order services
 - [x] **Phase 6:** Admin dashboard, order management, reviews with moderation, reports with CSV export (Modules 9, 11, 12)
 - [x] **Phase 7:** Complete all automated tests (Section 10), validation review, security review (`docs/SECURITY_REVIEW.md`), error pages, logging, responsive polish
-- [ ] **Phase 8:** Docker and Docker Compose, verified by building and running containers
+- [x] **Phase 8:** Docker and Docker Compose, verified by building and running containers
 - [ ] **Phase 9:** GitHub Actions workflow and `docs/DEPLOYMENT.md`
 - [ ] **Phase 10:** Final polish: `README.md`, ER diagram, testing report template, full regression pass, cleanup, secret scan
