@@ -32,9 +32,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-        // SQLite does not support SQL Server's auto-generated rowversion column,
-        // so treat RowVersion as an application-managed concurrency token in SQLite tests.
-        if (Database.IsSqlite())
+        // SQLite (used in tests) does not support SQL Server's auto-generated rowversion column,
+        // so treat RowVersion as an application-managed concurrency token for non-SQL Server providers.
+        if (!Database.IsSqlServer())
         {
             builder.Entity<ProductVariant>()
                 .Property(v => v.RowVersion)
