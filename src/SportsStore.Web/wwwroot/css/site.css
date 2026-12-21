@@ -1,31 +1,190 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root {
+  --af-navy: #0b1b33;
+  --af-navy-light: #152b4d;
+  --af-accent: #ff6a1a;
+  --af-accent-hover: #e5580c;
+  --af-bg: #f4f6f9;
+  --af-wa: #25d366;
+  --af-wa-hover: #1ebe5d;
 }
 
 html {
-  position: relative;
+  font-size: 15px;
   min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+  background-color: var(--af-bg);
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main {
+  flex: 1 0 auto;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Navbar & Footer */
+.af-navbar {
+  background-color: var(--af-navy);
+}
+
+.af-navbar .navbar-brand {
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+}
+
+.af-navbar .navbar-brand span {
+  color: var(--af-accent);
+}
+
+.af-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+}
+
+.af-navbar .nav-link:hover,
+.af-navbar .nav-link:focus {
+  color: var(--af-accent);
+}
+
+.af-footer {
+  background-color: var(--af-navy);
+  color: #cbd5e1;
+  margin-top: auto;
+}
+
+.af-footer a {
+  color: #e2e8f0;
+  text-decoration: none;
+}
+
+.af-footer a:hover {
+  color: var(--af-accent);
+}
+
+/* Buttons */
+.btn-af-primary {
+  background-color: var(--af-accent);
+  border-color: var(--af-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-af-primary:hover,
+.btn-af-primary:focus {
+  background-color: var(--af-accent-hover);
+  border-color: var(--af-accent-hover);
+  color: #ffffff;
+}
+
+.btn-af-whatsapp {
+  background-color: var(--af-wa);
+  border-color: var(--af-wa);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-af-whatsapp:hover,
+.btn-af-whatsapp:focus {
+  background-color: var(--af-wa-hover);
+  border-color: var(--af-wa-hover);
+  color: #ffffff;
+}
+
+/* Hero Banner */
+.af-hero {
+  background: linear-gradient(135deg, var(--af-navy) 0%, var(--af-navy-light) 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+/* Cards */
+.af-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.af-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgba(11, 27, 51, 0.08);
+}
+
+.af-product-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  background-color: #f8fafc;
+}
+
+.af-price {
+  color: var(--af-navy);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Variant chips */
+.af-variant-chip {
+  cursor: pointer;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  background: #ffffff;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.af-variant-chip.active {
+  border-color: var(--af-accent);
+  background-color: rgba(255, 106, 26, 0.1);
+  color: var(--af-navy);
+}
+
+/* Admin Sidebar */
+.af-admin-sidebar {
+  background-color: var(--af-navy);
+  color: #e2e8f0;
+  border-radius: 0.75rem;
+}
+
+.af-admin-sidebar .nav-link {
+  color: #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.af-admin-sidebar .nav-link:hover,
+.af-admin-sidebar .nav-link.active {
+  background-color: var(--af-accent);
+  color: #ffffff;
+}
+
+/* Order status timeline */
+.af-timeline {
+  border-left: 3px solid var(--af-accent);
+  padding-left: 1.25rem;
+  margin-left: 0.5rem;
+}
+
+.af-timeline-item {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.af-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -1.65rem;
+  top: 0.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--af-accent);
 }
