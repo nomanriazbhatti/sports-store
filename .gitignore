@@ -1,0 +1,55 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+publish/
+
+# Visual Studio / IDE
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*~
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+
+# Publish profiles
+*.pubxml
+*.pubxml.user
+
+# Uploaded user files (keep directory placeholder)
+src/SportsStore.Web/wwwroot/uploads/*
+!src/SportsStore.Web/wwwroot/uploads/.gitkeep
+uploads/*
+
+# OS files
+Thumbs.db
+.DS_Store
