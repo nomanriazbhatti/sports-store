@@ -1,4 +1,23 @@
 services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=SportsStoreDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      UPLOAD_PATH: "/app/uploads"
+      RUN_MIGRATIONS_ON_STARTUP: "true"
+    volumes:
+      - web_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
@@ -17,3 +36,4 @@ services:
 
 volumes:
   sqlserver_data:
+  web_uploads:
