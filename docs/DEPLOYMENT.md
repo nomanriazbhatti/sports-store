@@ -1,10 +1,11 @@
-# ArenaFit — Azure Deployment & Migration Guide
+# ArenaFit — Deployment & Migration Guide
+
+> **Note:** Azure deployment was skipped with instructor permission. The GitHub Actions pipeline (`.github/workflows/ci-cd.yml`) runs `build-and-test` and `docker-publish` (pushing the container image to GitHub Container Registry `ghcr.io`). The Azure App Service & Azure SQL sections below are retained as a reference if cloud deployment is enabled later.
 
 ## 1. Architecture Overview
-- **Compute:** Azure App Service (Linux, Container, Basic B1 tier) running the Docker image published to GitHub Container Registry (`ghcr.io`).
-- **Database:** Azure SQL Database (Standard / Basic / Serverless).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci-cd.yml`) builds, tests, generates `db-migration-script`, pushes the container image to `ghcr.io`, and deploys to the `production` GitHub Environment.
-- **Production Migrations:** **Never** run automatically at app startup in Production (`RUN_MIGRATIONS_ON_STARTUP=false`). Apply `migrations.sql` manually after taking a database backup.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci-cd.yml`) builds, tests, generates `db-migration-script`, and pushes the Docker image to GitHub Container Registry (`ghcr.io`).
+- **Local / Container Runtime:** Docker Compose (`docker-compose.yml`) runs the ASP.NET Core container (`web`) alongside SQL Server 2022 (`db`).
+- **Production Migrations (Reference):** **Never** run automatically at app startup in Production (`RUN_MIGRATIONS_ON_STARTUP=false`). Apply `migrations.sql` manually after taking a database backup.
 
 ---
 
